@@ -88,7 +88,6 @@ class LeicaQ2StepExperience {
   private readonly btnToggleContact = getEl<HTMLButtonElement>('btn-toggle-contact');
   private readonly contactDrawer = getEl<HTMLDivElement>('contact-drawer');
   private readonly btnContactEmail = getEl<HTMLAnchorElement>('btn-contact-email');
-  private readonly btnContactPhone = getEl<HTMLAnchorElement>('btn-contact-phone');
   private readonly contactFeedback = getEl<HTMLDivElement>('contact-feedback');
   private readonly contactFeedbackMsg = getEl<HTMLSpanElement>('contact-feedback-msg');
   private readonly contactWebmailLinks = getEl<HTMLDivElement>('contact-webmail-links');
@@ -253,7 +252,7 @@ class LeicaQ2StepExperience {
     getEl<HTMLButtonElement>('btn-goto-specs-from-gallery').addEventListener('click', () => this.goToStep(STEP_SPECS));
     getEl<HTMLButtonElement>('btn-back-to-gallery').addEventListener('click', () => this.goToStep(STEP_GALLERY));
 
-    // Purchase Modal + Inline Contact Drawer (native mailto:/tel: links + webmail/clipboard fallback)
+    // Purchase Modal + Inline Contact Drawer (native mailto: link + webmail/clipboard fallback)
     const openPurchase = () => this.openPurchaseModal();
     getEl<HTMLButtonElement>('btn-open-purchase').addEventListener('click', openPurchase);
     getEl<HTMLButtonElement>('btn-purchase-from-specs').addEventListener('click', openPurchase);
@@ -261,7 +260,6 @@ class LeicaQ2StepExperience {
     getEl<HTMLDivElement>('purchase-modal-backdrop').addEventListener('click', () => this.closePurchaseModal());
     this.btnToggleContact.addEventListener('click', () => this.toggleContactDrawer());
     this.btnContactEmail.addEventListener('click', () => this.onEmailContactClick());
-    this.btnContactPhone.addEventListener('click', () => this.onPhoneContactClick());
 
     // Step 05: 28 / 35 / 50 / 75mm Real Person Zoom-In buttons
     this.frameButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.fl-btn'));
@@ -792,12 +790,10 @@ class LeicaQ2StepExperience {
   private wireContactLinks(): void {
     if (this.contactLinksWired) return;
     const email = ['jis5971', 'naver.com'].join('@');
-    const phone = ['010', '5545', '5971'].join('-');
     const subject = encodeURIComponent('[포트폴리오 문의] 정인석님께 연락드립니다');
 
-    // Genuine native <a> protocol links so OS/browser Mail & Phone/FaceTime apps launch directly
+    // Genuine native <a> protocol links so OS/browser Mail app launches directly
     this.btnContactEmail.href = `mailto:${email}?subject=${subject}`;
-    this.btnContactPhone.href = `tel:${phone}`;
     this.linkGmailCompose.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${subject}`;
     this.linkNaverCompose.href = `https://mail.naver.com/write/popup?to=${encodeURIComponent(email)}`;
     this.contactLinksWired = true;
@@ -831,15 +827,6 @@ class LeicaQ2StepExperience {
     this.copySilently(['jis5971', 'naver.com'].join('@'));
     this.contactFeedbackMsg.textContent = '기본 메일 앱을 연결했습니다 · 메일 주소가 복사되었으며 웹메일로도 바로 작성할 수 있습니다.';
     this.contactWebmailLinks.hidden = false;
-    this.contactFeedback.hidden = false;
-  }
-
-  private onPhoneContactClick(): void {
-    this.wireContactLinks();
-    this.audio.playShutterClick();
-    this.copySilently(['010', '5545', '5971'].join('-'));
-    this.contactFeedbackMsg.textContent = '전화 연결을 요청했습니다 (모바일 통화 · 맥 FaceTime 연동 / 번호 클립보드 복사됨 ✓)';
-    this.contactWebmailLinks.hidden = true;
     this.contactFeedback.hidden = false;
   }
 
